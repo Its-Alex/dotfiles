@@ -1,6 +1,6 @@
 ---
 name: fix-pr-reviews
-description: Work through the review comments of one pull request end to end — new OpenChamber session in a new worktree on the PR branch, fix every open thread, resolve the threads that are addressed, rebase on the target branch, push. Use when the user says "fix the review comments on this PR", "adresse les retours de review", "corrige la PR", "traite les commentaires de la PR", "rebase et push la PR", or gives a PR URL/number and asks to get it review-clean.
+description: Work through the review comments of one pull request end to end — new OpenChamber session in a new worktree on the PR branch, fix every open thread, resolve the threads that are addressed, rebase on the target branch, push, then re-request review from the approvers whose approval the push actually dismissed. Use when the user says "fix the review comments on this PR", "adresse les retours de review", "corrige la PR", "traite les commentaires de la PR", "rebase et push la PR", "remets les approbations", or gives a PR URL/number and asks to get it review-clean.
 ---
 
 # Fix a PR's review comments
@@ -31,14 +31,17 @@ Dispatch with the `openchamber` tool, `session.create`:
 ```
 PR #<number> — <url>. You are already in a worktree on its head branch.
 
-Load the skill `fix-pr-reviews` and execute sections 2 to 6 only (skip section 1).
+Load the skill `fix-pr-reviews` and execute sections 2 to 7 only (skip section 1).
 
 When done, reply with: every thread id + path:line + what you changed, the
 threads you resolved, the rebase result (commits replayed, conflicts), the push
-result (old..new sha), and `gh pr checks` state.
+result (old..new sha), the approvers whose review the push dismissed and that you
+re-requested (or that none was dismissed), and `gh pr checks` state.
 
 When a review point needs my decision — intent, trade-off, a reviewer you
 disagree with — ask me in this session and wait. Do not answer for me.
+
+Never request a review from yourself or from the PR author.
 ```
 
 Then `session.link` (kind `change`) with the PR URL. Fallback if `pullRequest` is rejected (fork, detached head): `existingBranch: origin/<headRefName>`, `setUpstream: true`.
@@ -149,6 +152,44 @@ Rewriting already-published commits is expected here: amending and squashing is 
 
 Then report: `gh pr view "$PR" --json mergeable,reviewDecision` and `gh pr checks "$PR"`. Optionally post one summary comment on the PR with the new head sha and the list of threads addressed, since the force push erased the "changes since your last review" diff.
 
+## 7. Re-request review from the approvers the push dismissed
+
+A branch protected with *dismiss stale pull request approvals when new commits are pushed* turns every approval into `DISMISSED` on the force push, and `reviewDecision` leaves `APPROVED`. That dismissal is the only trigger for this step: if the approval survived the push, the PR is still mergeable and there is nothing to do — never re-request to "refresh" a standing approval.
+
+```bash
+gh pr view "$PR" --json reviewDecision,reviews,reviewRequests \
+  --jq '{decision: .reviewDecision,
+         approved: [.reviews[] | select(.state == "APPROVED") | .author.login] | unique,
+         dismissed: [.reviews[] | select(.state == "DISMISSED") | .author.login] | unique,
+         pending: [.reviewRequests[] | .login // .slug]}'
+```
+
+Re-request exactly `dismissed` minus `approved` (they re-approved by hand meanwhile), minus `pending` (already asked), minus yourself and the PR author. Empty result → nothing was dismissed by this push: say so and stop, do not touch reviewers.
+
+```bash
+gh pr edit "$PR" --add-reviewer "login1,login2"
+```
+
+`gh pr edit --add-reviewer` is the default: idempotent, keeps existing requests, logins only. GraphQL when you need teams (CODEOWNERS) or a pinned set:
+
+```bash
+gh api graphql -F prId="$PR_NODE_ID" -F logins='["login1","login2"]' -f query='
+mutation($prId: ID!, $logins: [String!]!) {
+  requestReviews(input: {pullRequestId: $prId, userLogins: $logins, union: true}) {
+    pullRequest { reviewRequests(first: 20) { nodes { requestedReviewer { ... on User { login } } } } }
+  }
+}'
+```
+
+Then confirm, and report both lists:
+
+```bash
+gh pr view "$PR" --json reviewDecision,reviewRequests \
+  --jq '{decision: .reviewDecision, pending: [.reviewRequests[] | .login // .slug]}'
+```
+
+`reviewDecision` now sits at `REVIEW_REQUIRED` until they answer — that is the expected state, not a failure. It is a request, not a restored approval: say who was re-requested and let them decide.
+
 ## Pitfalls
 
 - A rebase on a branch with review comments invalidates the diff anchors: resolve the threads **before** rebasing, so the reviewer sees the fix where they commented.
@@ -158,3 +199,8 @@ Then report: `gh pr view "$PR" --json mergeable,reviewDecision` and `gh pr check
 - Both GitHub accounts are wired through `gh`: if the PR lives on a personal repo and `gh` acts as the work account (or the reverse), `gh auth switch --user <account>` — never edit git config or credential helpers.
 - Squashing rewrites every sha: never cite a commit sha in a review reply, and expect the reviewer's "viewed" file state to reset after the force push — the per-thread replies are what they read to see what changed.
 - A thread you asked about is neither fixed nor resolved: leaving it open with the reviewer's words intact is correct, silently answering it is not.
+- An approval is tied to a sha, not to the PR: check §7 right after the push, in the same run — a later pass may no longer tell you the dismissal came from your own push.
+- GitHub refuses a review request for yourself and for the PR author. If you are the sole approver, say the PR needs a second reviewer instead of silently skipping the step.
+- If the branch is covered by CODEOWNERS, request the **team** (`gh pr edit --add-reviewer org/team`) — a dismissed team approval is not restored by requesting one member.
+- Re-requesting review returns `reviewDecision` to `REVIEW_REQUIRED`: the PR is not mergeable until they re-approve. Never push and report "all green" while a dismissal is still unanswered.
+- No dismissal, no request: an approval that survived the push is not an invitation to ping the reviewer again.
