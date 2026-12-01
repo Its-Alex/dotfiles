@@ -281,3 +281,22 @@ global/openchamber` (or a reboot: `boot_start` re-resolves the tool at every
 start). `latest` in mise is not a rolling update — `mise install` keeps the
 version it already has until an explicit `mise upgrade` — so the server only moves
 when you move it. `openchamber update` is not used, it would install outside mise.
+
+### The 2.8.1 regression: server freeze
+
+2.8.1 is where OpenChamber started shipping its own OpenCode server, so OpenCode
+runs on Node instead of the Bun `opencode` command. What came with it froze the
+server for 20 s to several minutes at a time, and the daemon carries a workaround
+in its `NODE_OPTIONS` (the spawned OpenCode child inherits it):
+
+- `--report-exclude-network` — `isLinuxMusl()` calls `process.report.getReport()`
+  on every `/api/opencode/*` request, which reverse resolves the peer of each open
+  socket, synchronously, on the main thread. Every browser connection arrives
+  through Traefik and resolves in ~1.2 s, so the server froze for as long as the
+  open connections took to look up. Upstream:
+  [openchamber#7706](https://github.com/openchamber/openchamber/issues/7706), fix
+  [openchamber#7703](https://github.com/openchamber/openchamber/pull/7703) — drop
+  the flag once that fix is in a release.
+
+It is not a fix: a local PTR record for the proxy address makes the lookups free,
+and a release carrying the fix removes the rest.

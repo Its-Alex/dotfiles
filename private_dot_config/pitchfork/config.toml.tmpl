@@ -33,5 +33,12 @@ mise = true
 ready_port = 3000
 retry = 3
 depends = ["ssh-agent"]
-env = { SSH_AUTH_SOCK = "{{ includeTemplate "pitchfork-ssh-agent-socket" . }}" }
+# Workaround for a 2.8.1 regression, read by the OpenCode child as well:
+# isLinuxMusl() calls process.report.getReport() on every /api/opencode/*
+# request, and it reverse resolves the peer of each open socket, synchronously,
+# on the main thread. Every browser connection arrives through Traefik and
+# resolves in ~1.2s, so the server froze for as long as the open connections took
+# to look up. openchamber#7706, fixed by openchamber#7703: drop the flag once
+# that fix is in a release.
+env = { SSH_AUTH_SOCK = "{{ includeTemplate "pitchfork-ssh-agent-socket" . }}", NODE_OPTIONS = "--report-exclude-network" }
 boot_start = true
