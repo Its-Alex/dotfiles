@@ -18,7 +18,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 {{ end -}}
 export ZSH=$HOME/.oh-my-zsh
 #  shellcheck disable=SC2034 # Set name of the oh_my_zsh theme to load
-ZSH_THEME="robbyrussell"
+ZSH_THEME="{{ if eq .role "headless" }}fino-time{{ else }}robbyrussell{{ end }}"
 #  shellcheck disable=SC2034 # Set oh_my_zsh plugins
 plugins=(
     git
