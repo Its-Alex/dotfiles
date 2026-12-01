@@ -20,6 +20,8 @@ gnome-shell-extensions.dconf
 # pitchfork supervises user agents on the headless instance only; the desktop
 # uses gcr and the GNOME keyring.
 .config/pitchfork
+# Node preload for the headless OpenChamber server, wired in that config only.
+.local/share/openchamber-no-h2
 {{- end }}
 
 {{- if ne .role "desktop" }}

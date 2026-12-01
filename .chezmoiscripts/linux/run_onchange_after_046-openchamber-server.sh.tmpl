@@ -2,10 +2,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Not read here: `run_onchange_` keys on this content, so editing either config
+# Not read here: `run_onchange_` keys on this content, so editing any of these
 # restarts the daemon that is already running.
 # mise config hash: {{ include "private_dot_config/mise/config.toml.tmpl" | sha256sum }}
 # pitchfork config hash: {{ include "private_dot_config/pitchfork/config.toml.tmpl" | sha256sum }}
+# preload hash: {{ include "dot_local/share/openchamber-no-h2/preload.mjs" | sha256sum }}
+# preload package hash: {{ include "dot_local/share/openchamber-no-h2/package.json" | sha256sum }}
 
 {{ includeTemplate "user-bus" . }}
 
@@ -18,6 +20,19 @@ chmod 700 "$secret_dir"
 if [ ! -s "$secret_file" ]; then
     printf "\e[1;34m%s\e[1;0m\n" "Generate the OpenChamber UI password..."
     (umask 077 && openssl rand -hex 24 > "$secret_file")
+fi
+
+# undici is not reachable from a preload otherwise, and npm is not on the apply's
+# PATH without mise.
+preload_dir="$HOME/.local/share/openchamber-no-h2"
+if [ ! -d "$preload_dir/node_modules/undici" ]; then
+    npm_bin="$(command -v npm || mise which npm 2> /dev/null || true)"
+    if [ -z "$npm_bin" ]; then
+        printf "\e[1;33m%s\e[1;0m\n" "npm not found; the OpenChamber HTTP/1.1 preload stays inactive."
+    else
+        printf "\e[1;34m%s\e[1;0m\n" "Install undici for the OpenChamber HTTP/1.1 preload..."
+        (cd "$preload_dir" && "$npm_bin" install --omit=dev --no-audit --no-fund > /dev/null)
+    fi
 fi
 
 pitchfork_bin="$(command -v pitchfork || mise which pitchfork 2> /dev/null || true)"

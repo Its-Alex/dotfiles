@@ -33,12 +33,20 @@ mise = true
 ready_port = 3000
 retry = 3
 depends = ["ssh-agent"]
-# Workaround for a 2.8.1 regression, read by the OpenCode child as well:
-# isLinuxMusl() calls process.report.getReport() on every /api/opencode/*
-# request, and it reverse resolves the peer of each open socket, synchronously,
-# on the main thread. Every browser connection arrives through Traefik and
-# resolves in ~1.2s, so the server froze for as long as the open connections took
-# to look up. openchamber#7706, fixed by openchamber#7703: drop the flag once
-# that fix is in a release.
-env = { SSH_AUTH_SOCK = "{{ includeTemplate "pitchfork-ssh-agent-socket" . }}", NODE_OPTIONS = "--report-exclude-network" }
+# Workarounds for the two 2.8.1 regressions, read by the OpenCode child as well —
+# 2.8.1 is where OpenChamber started running OpenCode on Node instead of the Bun
+# command, which exposed both.
+#
+# --report-exclude-network: isLinuxMusl() calls process.report.getReport() on
+# every /api/opencode/* request, and it reverse resolves the peer of each open
+# socket, synchronously, on the main thread. Every browser connection arrives
+# through Traefik and resolves in ~1.2s, so the server froze for as long as the
+# open connections took to look up. openchamber#7706, fixed by openchamber#7703:
+# drop the flag once that fix is in a release.
+#
+# --import: undici's HTTP/2 idle reaper throws uncaught when a request is
+# aborted, killing the process; OpenCode on Node hits it as soon as an HTTP MCP
+# client closes. nodejs/undici#6143 (fix #6147), openchamber#7997: drop this flag
+# and the preload directory once either fix ships.
+env = { SSH_AUTH_SOCK = "{{ includeTemplate "pitchfork-ssh-agent-socket" . }}", NODE_OPTIONS = "--report-exclude-network --import {{ .chezmoi.homeDir }}/.local/share/openchamber-no-h2/preload.mjs" }
 boot_start = true

@@ -282,12 +282,12 @@ start). `latest` in mise is not a rolling update — `mise install` keeps the
 version it already has until an explicit `mise upgrade` — so the server only moves
 when you move it. `openchamber update` is not used, it would install outside mise.
 
-### The 2.8.1 regression: server freeze
+### Workarounds for the 2.8.1 regressions
 
 2.8.1 is where OpenChamber started shipping its own OpenCode server, so OpenCode
-runs on Node instead of the Bun `opencode` command. What came with it froze the
-server for 20 s to several minutes at a time, and the daemon carries a workaround
-in its `NODE_OPTIONS` (the spawned OpenCode child inherits it):
+runs on Node instead of the Bun `opencode` command. Two Node-level bugs came with
+that, and both ride in the daemon's `NODE_OPTIONS` (the spawned OpenCode child
+inherits them):
 
 - `--report-exclude-network` — `isLinuxMusl()` calls `process.report.getReport()`
   on every `/api/opencode/*` request, which reverse resolves the peer of each open
@@ -297,6 +297,15 @@ in its `NODE_OPTIONS` (the spawned OpenCode child inherits it):
   [openchamber#7706](https://github.com/openchamber/openchamber/issues/7706), fix
   [openchamber#7703](https://github.com/openchamber/openchamber/pull/7703) — drop
   the flag once that fix is in a release.
+- `--import ~/.local/share/openchamber-no-h2/preload.mjs` — forces HTTP/1.1 for
+  global `fetch`, because undici's HTTP/2 idle reaper throws uncaught when a
+  request is aborted and the process dies. OpenCode on Node hits it as soon as an
+  HTTP MCP client closes. Upstream:
+  [openchamber#7997](https://github.com/openchamber/openchamber/issues/7997),
+  [nodejs/undici#6143](https://github.com/nodejs/undici/issues/6143) (fix
+  [nodejs/undici#6147](https://github.com/nodejs/undici/pull/6147)) — drop this
+  flag and the preload directory once either fix ships.
 
-It is not a fix: a local PTR record for the proxy address makes the lookups free,
-and a release carrying the fix removes the rest.
+Neither is a fix. Until then, a local PTR record for the proxy address makes the
+reverse lookups free, and running the Bun `opencode` command again (the 2.8.0
+behaviour) would remove the crash without the preload.
