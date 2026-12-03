@@ -30,6 +30,13 @@ flatpak override --user --device=all io.gitlab.librewolf-community
 printf "\e[1;34m%s\e[1;0m\n" "Disable Xbox Wireless Adapter for Windows"
 # Otherwise the adapter enumerates as a Wifi Key.
 echo 'ACTION=="add", ATTR{idVendor}=="045e", ATTR{idProduct}=="02fe", ATTR{authorized}="0"' | sudo tee "/etc/udev/rules.d/99-disable-xbox-adapter.rules" > /dev/null
+
+printf "\e[1;34m%s\e[1;0m\n" "Disable UGREEN BT5.4 Bluetooth adapter"
+# Otherwise its controller hangs on HCI commands; the internal adapter is used instead.
+echo 'ACTION=="add", ATTR{idVendor}=="33fa", ATTR{idProduct}=="0010", ATTR{authorized}="0"' | sudo tee "/etc/udev/rules.d/99-disable-ugreen-bluetooth-adapter.rules" > /dev/null
+
 sudo udevadm control --reload-rules
 sudo udevadm trigger
+# A plain trigger sends "change" events, which the ACTION=="add" rules ignore.
+sudo udevadm trigger --action=add --subsystem-match=usb --attr-match=idVendor=33fa --attr-match=idProduct=0010
 {{ end -}}
