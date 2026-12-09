@@ -249,11 +249,19 @@ default: a VM can nest (`/dev/kvm`, `svm`/`vmx` in `/proc/cpuinfo`), a
 
 ### OpenChamber
 
-The desktop keeps OpenChamber Desktop, the Electron AppImage at
-`/opt/openchamber/OpenChamber.AppImage`. A headless machine installs the other
-half instead: the [`@openchamber/web`](https://www.npmjs.com/package/@openchamber/web)
-CLI, the server the desktop app bundles, installed through mise and serving on
-port 3000. It is supervised by pitchfork next to ssh-agent:
+The desktop runs OpenChamber Desktop, the Electron app, from the AUR package
+[`openchamber-arch-bin`](https://aur.archlinux.org/packages/openchamber-arch-bin):
+the upstream `.deb` unpacked to `/opt/OpenChamber`. Start it from the
+`OpenChamber` launcher entry the package installs
+(`/usr/share/applications/openchamber.desktop`), not from a terminal. Updates
+come through `yay`: the package removes the in-app updater's package marker, so
+the app's own update check fails with `Updates require the packaged Linux
+AppImage, .deb or .rpm`, which is expected.
+
+A headless machine installs the other half instead: the
+[`@openchamber/web`](https://www.npmjs.com/package/@openchamber/web) CLI, the
+server the desktop app bundles, installed through mise and serving on port 3000.
+It is supervised by pitchfork next to ssh-agent:
 
 ```sh-session
 $ pitchfork status global/openchamber

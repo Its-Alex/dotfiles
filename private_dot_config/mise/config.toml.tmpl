@@ -21,7 +21,7 @@ pipx = 'latest'
 "npm:@playwright/mcp" = 'latest'
 {{- if eq .role "headless" }}
 
-# The Electron AppImage is the desktop half of OpenChamber and owns the app; the
+# The Electron app is the desktop half of OpenChamber and owns the app; the
 # CLI is the server half and shares ~/.config/openchamber, so it stays off the
 # desktop. `openchamber update` is never used: it installs outside mise.
 "npm:@openchamber/web" = "latest"
