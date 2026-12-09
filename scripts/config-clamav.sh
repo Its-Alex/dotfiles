@@ -59,10 +59,10 @@ TemporaryDirectory ${clamd_tmp_dir}
 OnAccessExcludeUname clamav
 OnAccessExcludeRootUID yes
 
-# Deliberately narrow: with OnAccessPrevention every write here blocks until the
-# scan returns, so watching all of ${target_home} stalls git/cargo/npm.
+# Deliberately narrow: every file touched here is scanned, so watching all of
+# ${target_home} burns CPU on git/cargo/npm.
 OnAccessIncludePath ${target_home}/Downloads
-# Common payload drop location; remove if the desktop stalls on /tmp churn.
+# Common payload drop location; remove if scanning /tmp churn costs too much CPU.
 OnAccessIncludePath /tmp
 
 OnAccessExcludePath ${target_home}/.cache
@@ -70,9 +70,9 @@ OnAccessExcludePath /var/lib/clamav
 OnAccessExcludePath ${clamd_tmp_dir}
 OnAccessExcludePath ${quarantine_dir}
 
-# Block until the scan completes. Needs CONFIG_FANOTIFY_ACCESS_PERMISSIONS=y
-# (checked at the end); otherwise it degrades to notify-only.
-OnAccessPrevention yes
+# Notify-only: blocking mode held file opens under /tmp for minutes while clamd
+# scanned archives. Detections are still quarantined by clamonacc --move.
+OnAccessPrevention no
 
 # Also scan on create and move, not only on open.
 OnAccessExtraScanning yes
@@ -145,17 +145,8 @@ systemctl restart clamav-daemon.service
 systemctl enable clamav-clamonacc.service
 systemctl restart clamav-clamonacc.service
 
-printf "\e[1;34m%s\e[1;0m\n" "Verify kernel supports on-access prevention..."
-# Without this, OnAccessPrevention silently degrades to notify-only.
-kernel_config="$( (zcat /proc/config.gz 2>/dev/null || cat "/boot/config-$(uname -r)" 2>/dev/null) || true )"
-if [[ -n "$kernel_config" ]] && ! grep -q '^CONFIG_FANOTIFY_ACCESS_PERMISSIONS=y' <<< "$kernel_config"; then
-    printf "\e[1;31m%s\e[1;0m\n" \
-        "WARNING: CONFIG_FANOTIFY_ACCESS_PERMISSIONS is not enabled in this kernel." \
-        "  OnAccessPrevention cannot block access; clamonacc will only log and quarantine."
-fi
-
 printf "\e[1;32m%s\e[1;0m\n" \
-    "ClamAV configured. Verify real-time protection actually blocks:" \
+    "ClamAV configured. Verify real-time protection quarantines a detection:" \
     "  curl -s https://secure.eicar.org/eicar.com -o ${target_home}/Downloads/eicar.com" \
-    "  cat ${target_home}/Downloads/eicar.com   # expect: Operation not permitted" \
+    "  ls ${target_home}/Downloads/eicar.com   # expect: No such file or directory" \
     "  sudo ls ${quarantine_dir}"
