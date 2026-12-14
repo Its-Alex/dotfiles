@@ -65,6 +65,7 @@ the first line and extra fields are `key: value` lines:
 | `bitwarden/atlassian/confluence` | password, `url`, `username` |
 | `bitwarden/atlassian/jira` | password, `url`, `username` |
 | `bitwarden/slack/xoxp` | password (xoxp token) |
+| `bitwarden/relex/ai-gateway/api-key` | password (RELEX AI Gateway key) |
 
 Read the password with `gopass show --password <entry>` and a field with
 `gopass show <entry> <key>`.

@@ -65,6 +65,7 @@ seed_mirror_entry atlassian/jira "{{ (rbw "Jira - API Token").data.password }}" 
     url "{{ (rbwFields "Jira - API Token").space_url.value }}" \
     username "{{ (rbw "Jira - API Token").data.username }}"
 seed_mirror_entry slack/xoxp "{{ (rbwFields "Slack MCP").SLACK_MCP_XOXP_TOKEN.value }}"
+seed_mirror_entry relex/ai-gateway/api-key "{{ (rbw "Relex AI Manage - API Key").data.password }}"
 
 printf "\e[1;32m%s\e[1;0m\n" "${mirror_name} gopass mount seeded."
 {{ end -}}
