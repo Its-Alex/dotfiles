@@ -1,0 +1,42 @@
+{{ if includeTemplate "rbw-authenticated" . -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Reruns when the key changes in Bitwarden; 041 has seeded it into gopass by then.
+# api key hash: {{ (rbw "Relex AI Manage - API Key").data.password | sha256sum }}
+
+gopass_bin="$(command -v gopass || true)"
+if [ -z "$gopass_bin" ] && command -v mise > /dev/null; then
+    gopass_bin="$(mise which gopass 2> /dev/null || true)"
+fi
+if [ -z "$gopass_bin" ] || ! command -v opencode > /dev/null; then
+    printf "\e[1;33m%s\e[1;0m\n" "gopass or opencode not found; skipping the RELEX AI Gateway credentials."
+    exit 0
+fi
+
+age_keyring_pass="{{ with (index (rbwFields "Age - gopass identity") "gopass-keyring-pass") }}{{ .value }}{{ end }}"
+if [ -n "$age_keyring_pass" ]; then
+    export GOPASS_AGE_PASSWORD="$age_keyring_pass"
+fi
+
+api_key="$("$gopass_bin" --nosync show --password bitwarden/relex/ai-gateway/api-key)"
+if [ -z "$api_key" ]; then
+    printf "\e[1;31m%s\e[1;0m\n" "bitwarden/relex/ai-gateway/api-key is empty." >&2
+    exit 1
+fi
+
+printf "\e[1;34m%s\e[1;0m\n" "Store the RELEX AI Gateway key in OpenCode..."
+
+# `auth import` skips an existing account id instead of updating it, so a
+# rotated key only lands after the old account is removed.
+for provider in relex-anthropic relex-openai; do
+    opencode auth logout --standalone "$provider" gopass < /dev/null > /dev/null 2>&1 || true
+done
+
+jq -n --arg key "$api_key" '[
+  "relex-anthropic", "relex-openai"
+  | {id: "\(.)-gopass", integrationID: ., label: "gopass", active: true, value: {type: "key", key: $key}}
+]' | opencode auth import --standalone
+
+printf "\e[1;32m%s\e[1;0m\n" "RELEX AI Gateway key stored in OpenCode."
+{{ end -}}

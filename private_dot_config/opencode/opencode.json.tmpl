@@ -7,6 +7,41 @@
   ],
   "update": "notify",
   "model": "openrouter/anthropic/claude-sonnet-5.5",
+  "providers": {
+    "relex-anthropic": {
+      "name": "RELEX AI Gateway (Claude)",
+      "canonical": "anthropic",
+      "package": "@opencode/ai/providers/anthropic",
+      "settings": {
+        "baseURL": "https://relex-aigw-jivco5dwmyuoa.swedencentral-01.ai.gateway.azure.com/default/models/anthropic/v1"
+      },
+      "models": {
+        "claude-opus-5-5": { "name": "Claude Opus 5.5" },
+        "claude-sonnet-5-5": { "name": "Claude Sonnet 5.5" },
+        "claude-haiku-5-5": { "name": "Claude Haiku 5.5" },
+        "claude-fable-5-2": { "name": "Claude Fable 5.2" },
+        "claude-haiku-4-5": { "name": "Claude Haiku 4.5" },
+        "claude-auto": { "name": "Claude Auto" }
+      }
+    },
+    "relex-openai": {
+      "name": "RELEX AI Gateway (OpenAI)",
+      "canonical": "openai",
+      "package": "@opencode/ai/providers/openai/responses",
+      "settings": {
+        "baseURL": "https://relex-aigw-jivco5dwmyuoa.swedencentral-01.ai.gateway.azure.com/default/models/openai/v1"
+      },
+      "models": {
+        "gpt-6.2-sol": { "name": "GPT-6.2 Sol" },
+        "gpt-6.1-terra": { "name": "GPT-6.1 Terra" },
+        "gpt-6-astra": { "name": "GPT-6 Astra" },
+        "gpt-6-luna": { "name": "GPT-6 Luna" },
+        "gpt-auto": { "name": "GPT Auto" },
+        "glm-5.3": { "name": "GLM 5.3", "package": "@opencode/ai/providers/openai-compatible" },
+        "kimi-k3": { "name": "Kimi K3", "package": "@opencode/ai/providers/openai-compatible" }
+      }
+    }
+  },
   "mcp": {
     "servers": {
       "artifact": {

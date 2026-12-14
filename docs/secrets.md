@@ -112,6 +112,10 @@ only when `~/.config/gopass/config` does not exist
   (`private_dot_config/pitchfork/config.toml.tmpl`).
 - `04x` runs in the `after` phase: target files (the SSH keys above all) are
   deployed before the store is touched.
+- `.chezmoiscripts/linux/run_onchange_after_044-opencode-relex-ai-gateway.sh.tmpl` copies
+  `bitwarden/relex/ai-gateway/api-key` into OpenCode's credential store (`opencode auth import`)
+  for the `relex-anthropic` and `relex-openai` providers, and runs again when the key changes in Bitwarden.
+  The key never enters the shell or `opencode.json`.
 - `dot_zshrc.tmpl` exports only ambient secrets (`GITLAB_PERSONAL_ACCESS_TOKEN`)
   from gopass.
 - `dot_local/bin/executable_mcp-atlassian-gopass`,
