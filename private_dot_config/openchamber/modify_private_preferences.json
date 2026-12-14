@@ -11,28 +11,36 @@ managed_preferences=$(cat <<'JSON'
     "favoriteModels": {
       "value": [
         {
-          "providerID": "openai",
-          "modelID": "gpt-6.1-terra"
+          "providerID": "relex-anthropic",
+          "modelID": "claude-fable-5-2"
         },
         {
-          "providerID": "openai",
+          "providerID": "relex-anthropic",
+          "modelID": "claude-opus-5-5"
+        },
+        {
+          "providerID": "relex-anthropic",
+          "modelID": "claude-sonnet-5-5"
+        },
+        {
+          "providerID": "relex-openai",
+          "modelID": "gpt-6-astra"
+        },
+        {
+          "providerID": "relex-openai",
           "modelID": "gpt-6.2-sol"
         },
         {
-          "providerID": "openai",
-          "modelID": "gpt-6.2-astra"
+          "providerID": "relex-openai",
+          "modelID": "gpt-6.1-terra"
         },
         {
-          "providerID": "openrouter",
-          "modelID": "anthropic/claude-fable-5.2"
+          "providerID": "relex-openai",
+          "modelID": "glm-5.3"
         },
         {
-          "providerID": "openrouter",
-          "modelID": "anthropic/claude-sonnet-5.5"
-        },
-        {
-          "providerID": "openrouter",
-          "modelID": "anthropic/claude-opus-5.5"
+          "providerID": "relex-openai",
+          "modelID": "kimi-k3"
         },
         {
           "providerID": "opencode-go",
