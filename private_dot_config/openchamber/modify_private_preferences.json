@@ -11,28 +11,32 @@ managed_preferences=$(cat <<'JSON'
     "favoriteModels": {
       "value": [
         {
-          "providerID": "relex-anthropic",
-          "modelID": "claude-fable-5-2"
+          "providerID": "opencode-go",
+          "modelID": "deepseek-v4.1-flash-fast"
         },
         {
-          "providerID": "relex-anthropic",
-          "modelID": "claude-opus-5-5"
+          "providerID": "claude-agent",
+          "modelID": "fable"
         },
         {
-          "providerID": "relex-anthropic",
-          "modelID": "claude-sonnet-5-5"
+          "providerID": "claude-agent",
+          "modelID": "opus"
         },
         {
-          "providerID": "relex-openai",
-          "modelID": "gpt-6-astra"
+          "providerID": "claude-agent",
+          "modelID": "sonnet"
         },
         {
-          "providerID": "relex-openai",
+          "providerID": "openai",
+          "modelID": "gpt-6.3-astra"
+        },
+        {
+          "providerID": "openai",
           "modelID": "gpt-6.2-sol"
         },
         {
-          "providerID": "relex-openai",
-          "modelID": "gpt-6.1-terra"
+          "providerID": "openai",
+          "modelID": "gpt-6-luna"
         },
         {
           "providerID": "relex-openai",
@@ -49,25 +53,43 @@ managed_preferences=$(cat <<'JSON'
       ]
     },
     "defaultModel": {
-      "value": "opencode-go/deepseek-v4.1-flash"
+      "value": "opencode-go/deepseek-v4.1-flash-fast"
+    },
+    "chatsDefaultAgent": {
+      "value": "conversation"
+    },
+    "chatsDefaultModel": {
+      "value": "opencode-go/deepseek-v4.1-flash-fast"
+    },
+    "fallbackModel": {
+      "value": "claude-agent/sonnet"
     },
     "smallModelUseDefault": {
       "value": false
     },
     "smallModelOverride": {
-      "value": "openrouter/anthropic/claude-haiku-5.5"
+      "value": "claude-agent/sonnet"
     },
-    "smallModelVariant": {
-      "value": "low"
+    "walkthroughModelOverride": {
+      "value": "claude-agent/sonnet"
+    },
+    "defaultAgent": {
+      "value": "dev"
     },
     "sidebarSessionBatchSize": {
       "value": 7
     },
-    "agentBrowserSharesLogins": {
-      "value": false
+    "sidebarProjectDisplayMode": {
+      "value": "all"
     },
     "expandReasoningWhileStreaming": {
       "value": true
+    },
+    "keepEarlierReplies": {
+      "value": false
+    },
+    "codeBlockLineWrap": {
+      "value": false
     },
     "toolJsonViewMode": {
       "value": "raw"
@@ -75,41 +97,48 @@ managed_preferences=$(cat <<'JSON'
     "showDeletionDialog": {
       "value": false
     },
-    "defaultAgent": {
-      "value": "dev"
-    },
-    "walkthroughModelOverride": {
-      "value": "openrouter/anthropic/claude-haiku-5.5"
-    },
-    "showReasoningTraces": {
-      "value": true
-    },
-    "userMessageRenderingMode": {
-      "value": "markdown"
-    },
-    "sidebarProjectDisplayMode": {
-      "value": "all"
-    },
     "workStatusPanelEnabled": {
-      "value": true
+      "value": false
     },
     "gitmojiEnabled": {
-      "value": true
-    },
-    "gitChangesViewMode": {
-      "value": "flat"
-    },
-    "usageDisplayMode": {
-      "value": "usage"
-    },
-    "notifyOnPullRequests": {
       "value": true
     },
     "nativeNotificationsEnabled": {
       "value": true
     },
-    "notificationMode": {
-      "value": "hidden-only"
+    "notifyOnSubtasks": {
+      "value": false
+    },
+    "notifyOnWaitingOnYou": {
+      "value": true
+    },
+    "notificationTemplates": {
+      "value": {
+        "completion": {
+          "title": "{session_name} is ready",
+          "message": ""
+        },
+        "error": {
+          "title": "",
+          "message": ""
+        },
+        "question": {
+          "title": "{session_name} - Input needed",
+          "message": ""
+        },
+        "subtask": {
+          "title": "",
+          "message": ""
+        },
+        "workDone": {
+          "title": "",
+          "message": ""
+        },
+        "waitingOnYou": {
+          "title": "{session_name} - Waiting on you",
+          "message": ""
+        }
+      }
     },
     "lightThemeId": {
       "surfaces": {
@@ -125,20 +154,6 @@ managed_preferences=$(cat <<'JSON'
         }
       }
     },
-    "fontSize": {
-      "surfaces": {
-        "desktop": {
-          "value": 110
-        }
-      }
-    },
-    "sidebarShowPinnedSection": {
-      "surfaces": {
-        "desktop": {
-          "value": false
-        }
-      }
-    },
     "useSystemTheme": {
       "surfaces": {
         "desktop": {
@@ -146,10 +161,24 @@ managed_preferences=$(cat <<'JSON'
         }
       }
     },
+    "fontSize": {
+      "surfaces": {
+        "desktop": {
+          "value": 110
+        }
+      }
+    },
     "chatWidth": {
       "surfaces": {
         "desktop": {
           "value": "full"
+        }
+      }
+    },
+    "sidebarShowPinnedSection": {
+      "surfaces": {
+        "desktop": {
+          "value": false
         }
       }
     }
