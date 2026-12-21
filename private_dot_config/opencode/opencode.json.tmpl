@@ -207,7 +207,16 @@
         { "action": "read", "resource": "*", "effect": "allow" },
         { "action": "glob", "resource": "*", "effect": "allow" },
         { "action": "grep", "resource": "*", "effect": "allow" },
-        { "action": "list", "resource": "*", "effect": "allow" }
+        { "action": "list", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "cat *", "effect": "allow" },
+        { "action": "shell", "resource": "head *", "effect": "allow" },
+        { "action": "shell", "resource": "grep *", "effect": "allow" },
+        { "action": "shell", "resource": "find *", "effect": "allow" },
+        { "action": "shell", "resource": "tr *", "effect": "allow" },
+        { "action": "shell", "resource": "echo *", "effect": "allow" },
+        { "action": "shell", "resource": "pwd *", "effect": "allow" },
+        { "action": "shell", "resource": "cd *", "effect": "allow" },
+        { "action": "shell", "resource": "true *", "effect": "allow" }
       ]
     },
     "librarian": {
@@ -227,11 +236,25 @@
         { "action": "shell", "resource": "gh issue view*", "effect": "allow" },
         { "action": "shell", "resource": "gh release view*", "effect": "allow" },
         { "action": "shell", "resource": "gh release list*", "effect": "allow" },
+        { "action": "shell", "resource": "gh search*", "effect": "allow" },
+        { "action": "shell", "resource": "gh api*", "effect": "allow" },
         { "action": "shell", "resource": "rtk gh repo view*", "effect": "allow" },
         { "action": "shell", "resource": "rtk gh pr view*", "effect": "allow" },
         { "action": "shell", "resource": "rtk gh issue view*", "effect": "allow" },
         { "action": "shell", "resource": "rtk gh release view*", "effect": "allow" },
-        { "action": "shell", "resource": "rtk gh release list*", "effect": "allow" }
+        { "action": "shell", "resource": "rtk gh release list*", "effect": "allow" },
+        { "action": "shell", "resource": "curl *", "effect": "allow" },
+        { "action": "shell", "resource": "node *", "effect": "allow" },
+        { "action": "shell", "resource": "cat *", "effect": "allow" },
+        { "action": "shell", "resource": "head *", "effect": "allow" },
+        { "action": "shell", "resource": "grep *", "effect": "allow" },
+        { "action": "shell", "resource": "find *", "effect": "allow" },
+        { "action": "shell", "resource": "sed *", "effect": "allow" },
+        { "action": "shell", "resource": "tr *", "effect": "allow" },
+        { "action": "shell", "resource": "echo *", "effect": "allow" },
+        { "action": "shell", "resource": "pwd *", "effect": "allow" },
+        { "action": "shell", "resource": "cd *", "effect": "allow" },
+        { "action": "shell", "resource": "true *", "effect": "allow" }
       ]
     }
   }
