@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+systemctl --user --quiet stop ac-sleep-inhibitor.service
+echo "Normal sleep behaviour restored."

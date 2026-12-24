@@ -34,6 +34,10 @@ Pictures
 .config/containers/storage.conf.d
 # pitchfork supervises the age agent on the instance; the unit is desktop-only.
 .config/systemd/user/gopass-age-agent.service
+.config/systemd/user/ac-sleep-inhibitor.service
+.local/libexec/ac-sleep-inhibitor
+.local/bin/ac-sleep-off
+.local/bin/ac-sleep-on
 {{- end }}
 
 {{ if not (includeTemplate "rbw-authenticated" .) }}

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+inhibitor_pid=""
+
+release_inhibitor() {
+    if [[ -n "${inhibitor_pid}" ]]; then
+        kill "${inhibitor_pid}" 2>/dev/null || true
+        wait "${inhibitor_pid}" 2>/dev/null || true
+        inhibitor_pid=""
+    fi
+}
+
+trap release_inhibitor EXIT
+trap 'exit 0' TERM INT
+
+while true; do
+    if systemd-ac-power; then
+        if [[ -z "${inhibitor_pid}" ]] || ! kill -0 "${inhibitor_pid}" 2>/dev/null; then
+            # logind ignores "sleep" and "idle" locks on lid close; only handle-lid-switch blocks it.
+            systemd-inhibit --what=handle-lid-switch --mode=block \
+                --who=ac-sleep-off --why="Sleep disabled on AC power" \
+                gnome-session-inhibit --app-id=ac-sleep-off \
+                --reason="Sleep disabled on AC power" --inhibit=suspend --inhibit-only &
+            inhibitor_pid=$!
+        fi
+    else
+        release_inhibitor
+    fi
+    sleep 2 &
+    wait $!
+done

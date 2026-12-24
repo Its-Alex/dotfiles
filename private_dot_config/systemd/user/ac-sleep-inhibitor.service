@@ -1,0 +1,9 @@
+[Unit]
+Description=Prevent automatic sleep and lid suspend while on AC power
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/libexec/ac-sleep-inhibitor
+Restart=on-failure
+RestartSec=2

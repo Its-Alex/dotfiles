@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+systemctl --user --quiet start ac-sleep-inhibitor.service
+echo "Sleep disabled on AC power, lid closed included. Battery behaviour unchanged. Lasts until logout, reboot or: ac-sleep-on"
