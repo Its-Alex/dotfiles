@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# USB-C power can drop for a few seconds; with the lid closed, releasing at once suspends immediately.
+readonly power_loss_grace_seconds=60
+
 inhibitor_pid=""
+last_seen_on_ac=0
 
 release_inhibitor() {
     if [[ -n "${inhibitor_pid}" ]]; then
@@ -16,6 +20,7 @@ trap 'exit 0' TERM INT
 
 while true; do
     if systemd-ac-power; then
+        last_seen_on_ac=${SECONDS}
         if [[ -z "${inhibitor_pid}" ]] || ! kill -0 "${inhibitor_pid}" 2>/dev/null; then
             # logind ignores "sleep" and "idle" locks on lid close; only handle-lid-switch blocks it.
             systemd-inhibit --what=handle-lid-switch --mode=block \
@@ -24,7 +29,8 @@ while true; do
                 --reason="Sleep disabled on AC power" --inhibit=suspend --inhibit-only &
             inhibitor_pid=$!
         fi
-    else
+    elif [[ -n "${inhibitor_pid}" ]] && ((SECONDS - last_seen_on_ac >= power_loss_grace_seconds)); then
+        echo "On battery for ${power_loss_grace_seconds}s, sleep allowed again"
         release_inhibitor
     fi
     sleep 2 &
