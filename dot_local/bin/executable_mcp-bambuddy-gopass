@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BAMBUDDY_API_KEY="$(gopass show --password bitwarden/bambuddy/api-key)"
+if [[ -z "${BAMBUDDY_API_KEY}" ]]; then
+    echo "mcp-bambuddy-gopass: empty secret (gopass age agent down? check: gopass age agent status)" >&2
+    exit 1
+fi
+
+exec mise exec -C "$HOME" -- mcp-remote https://parana.tail5b4edc.ts.net:8503/mcp \
+    --header "X-API-Key:${BAMBUDDY_API_KEY}" "$@"

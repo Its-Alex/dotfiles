@@ -119,6 +119,7 @@ only when `~/.config/gopass/config` does not exist
 - `dot_zshrc.tmpl` exports only ambient secrets (`GITLAB_PERSONAL_ACCESS_TOKEN`)
   from gopass.
 - `dot_local/bin/executable_mcp-atlassian-gopass`,
+  `dot_local/bin/executable_mcp-bambuddy-gopass`,
   `dot_local/bin/executable_mcp-remote-linear-gopass`,
   `dot_local/bin/executable_mcp-slack-gopass` and
   `dot_local/bin/executable_mcp-terraform-gopass` read the MCP tokens from
